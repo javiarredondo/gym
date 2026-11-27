@@ -195,41 +195,146 @@ const EX = {
   superCurlTriceps: { id: 'ex-super-curl-triceps', name: 'Superserie: curl + tríceps (histórico)', tip: 'Sin descanso entre los dos ejercicios, descansás recién al terminar ambos.', video: ytSearch('superserie curl biceps triceps') },
 };
 
-const CORE_EXERCISE = { id: 'core-opcional', name: 'Core (abdominales / plancha)', sets: 3, repRange: 'a elección', tip: 'Elegí 1-2 ejercicios (plancha, abdominales) y sostené buena forma antes que buscar más reps.', video: ytSearch('rutina básica de core plancha abdominales') };
+const CORE_EXERCISE = { id: 'core-opcional', name: 'Core (abdominales / plancha)', sets: 3, repRange: 'a elección', tip: '', video: ytSearch('rutina básica de core plancha abdominales') };
 
-// ---- Routine: items are either fixed (single exercise) or a slot with variants to choose ----
+// ---- Diccionario: más ejercicios, agrupados por patrón de movimiento (pats) para poder cambiarlos ----
+const PATTERN_LABELS = {
+  'sentadilla': 'Piernas (sentadilla / prensa)', 'bisagra': 'Bisagra de cadera (peso muerto / glúteos)', 'isquios': 'Isquios',
+  'empuje-h': 'Empuje horizontal (pecho)', 'empuje-v': 'Empuje vertical (hombros)', 'tiron-h': 'Tirón horizontal (remo)',
+  'tiron-v': 'Tirón vertical (jalón / dominadas)', 'hombro-lat': 'Hombro lateral', 'hombro-post': 'Hombro posterior',
+  'biceps': 'Bíceps', 'triceps': 'Tríceps', 'gemelos': 'Gemelos', 'core': 'Core',
+};
+function mk(key, id, name, pats, equip, gif, tip, yt, extra) {
+  EX[key] = { id, name, pats, equip, tip, video: ytSearch(yt || name + ' técnica correcta'), ...(extra || {}) };
+  if (gif) EX_GIFS[id] = GIF_BASE + 'videos/' + gif + '.gif';
+}
+// patrón y equipo de los ejercicios que ya existían
+[
+  ['sentadilla', ['sentadilla'], 'barra'], ['prensaPiernas', ['sentadilla'], 'máquina'], ['zancadas', ['sentadilla'], 'mancuernas'],
+  ['sentadillaLibre', ['sentadilla'], 'peso corporal'], ['zancadasCasa', ['sentadilla'], 'peso corporal'],
+  ['pesomuertoConv', ['bisagra'], 'barra'], ['pesomuertoRum', ['bisagra', 'isquios'], 'barra'],
+  ['puente', ['bisagra', 'isquios'], 'peso corporal'], ['puente1Pierna', ['bisagra', 'isquios'], 'peso corporal'],
+  ['curlFemoral', ['isquios'], 'máquina'],
+  ['pressBanca', ['empuje-h'], 'barra'], ['pressInclinado', ['empuje-h'], 'barra'], ['fondosAsistidos', ['empuje-h'], 'máquina'],
+  ['flexiones', ['empuje-h'], 'peso corporal'], ['flexionesRodillas', ['empuje-h'], 'peso corporal'],
+  ['pressMilitar', ['empuje-v'], 'barra'], ['pressMilitarManc', ['empuje-v'], 'mancuernas'],
+  ['remoBarraManc', ['tiron-h'], 'barra'], ['remoMaquina', ['tiron-h'], 'polea'], ['remoTRX', ['tiron-h'], 'peso corporal'],
+  ['remoInv', ['tiron-h'], 'peso corporal'], ['remoInvRodillas', ['tiron-h'], 'peso corporal'],
+  ['dominadasAsist', ['tiron-v'], 'máquina'], ['jalonPecho', ['tiron-v'], 'polea'],
+  ['elevLateral', ['hombro-lat'], 'mancuernas'],
+  ['curlBiceps', ['biceps'], 'barra'],
+  ['tricepsPolea', ['triceps'], 'polea'], ['tricepsSobreCabeza', ['triceps'], 'polea'], ['fondosSuelo', ['triceps'], 'peso corporal'],
+  ['deadBug', ['core'], 'peso corporal'],
+].forEach(([k, pats, equip]) => { EX[k].pats = pats; EX[k].equip = equip; });
+EX.deadBug.noWeight = true; EX.deadBug.range = '8 por lado';
+EX.superCurlTriceps.pats = [];
+
+// piernas
+mk('sentadillaFrontal', 'ex-sentadilla-frontal', 'Sentadilla frontal', ['sentadilla'], 'barra', '0042-zG0zs85', 'Codos arriba, torso erguido; pide menos peso que la sentadilla trasera.', 'sentadilla frontal técnica');
+mk('goblet', 'ex-goblet', 'Sentadilla goblet', ['sentadilla'], 'mancuerna', '1760-yn8yg1r', 'Mancuerna pegada al pecho, codos hacia adentro, bajá profundo con la espalda recta.', 'sentadilla goblet técnica');
+mk('hack', 'ex-hack', 'Sentadilla hack (máquina)', ['sentadilla'], 'máquina', '0743-Qa55kX1', 'Espalda apoyada, pies al ancho de hombros, bajá controlado sin despegar la cadera.', 'sentadilla hack máquina técnica');
+mk('smithSent', 'ex-smith-sentadilla', 'Sentadilla en Smith', ['sentadilla'], 'máquina', '0770-jFtipLl', 'Pies un poco adelantados respecto de la barra; bajá hasta el paralelo.', 'sentadilla en máquina Smith técnica');
+mk('splitSquat', 'ex-split-squat', 'Sentadilla dividida (split squat)', ['sentadilla'], 'peso corporal', '2368-9E25EOx', 'Paso largo, torso derecho, bajá la rodilla de atrás hacia el piso; con mancuernas si querés más carga.', 'split squat técnica');
+mk('stepUp', 'ex-step-up', 'Step-up (subir al cajón)', ['sentadilla'], 'mancuernas', '0431-aXtJhlg', 'Apoyá todo el pie en el cajón y subí con la pierna de arriba, sin empujar con la de abajo.', 'step up técnica');
+mk('extCuad', 'ex-ext-cuad', 'Extensión de cuádriceps', ['sentadilla'], 'máquina', '0585-my33uHU', 'Espalda apoyada, subí sin balancear y bajá lento; no bloquees de golpe la rodilla.', 'extensión de cuádriceps máquina');
+// bisagra / isquios
+mk('rumanoManc', 'ex-rumano-manc', 'Peso muerto rumano con mancuernas', ['bisagra', 'isquios'], 'mancuernas', '1459-rR0LJzx', 'Cadera atrás, espalda neutra, mancuernas pegadas a las piernas; sentís el estiramiento en isquios.', 'peso muerto rumano con mancuernas');
+mk('pmHex', 'ex-pm-hex', 'Peso muerto con barra hexagonal', ['bisagra'], 'barra hexagonal', '0811-jQGwmxN', 'Más amigable para la espalda baja: torso más vertical, empujá el piso con los pies.', 'peso muerto barra hexagonal técnica');
+mk('hipThrust', 'ex-hip-thrust', 'Hip thrust', ['bisagra', 'isquios'], 'barra', null, 'Espalda alta apoyada en el banco, subí la cadera apretando glúteos; mentón al pecho, sin arquear la lumbar.', 'hip thrust técnica');
+mk('hiperext', 'ex-hiperext', 'Hiperextensión (banco romano)', ['bisagra', 'isquios'], 'máquina', '0573-rUXfn3R', 'Subí hasta alinear el torso con las piernas, sin hiperextender la zona lumbar.', 'hiperextensiones banco romano técnica');
+mk('curlFemTumbado', 'ex-curl-femoral-tumbado', 'Curl femoral tumbado', ['isquios'], 'máquina', '0586-17lJ1kr', 'Caderas pegadas al banco; llevá los talones hacia los glúteos y bajá lento.', 'curl femoral tumbado máquina');
+// empuje horizontal
+mk('pressManc', 'ex-press-manc', 'Press banca con mancuernas', ['empuje-h'], 'mancuernas', '0289-SpYC0Kp', 'Escápulas juntas, bajá hasta que los codos queden apenas por debajo del banco.', 'press banca con mancuernas técnica');
+mk('inclManc', 'ex-incl-manc', 'Press inclinado con mancuernas', ['empuje-h'], 'mancuernas', '0314-ns0SIbU', 'Banco a 30-45°, mancuernas sobre la parte alta del pecho, bajada controlada.', 'press inclinado con mancuernas técnica');
+mk('pressPechoMaq', 'ex-press-pecho-maq', 'Press de pecho (máquina)', ['empuje-h'], 'máquina', '0577-T0yTjgW', 'Ajustá el asiento para que las manos queden a la altura del pecho; empujá sin despegar la espalda.', 'press de pecho en máquina técnica');
+mk('pressSmith', 'ex-press-smith', 'Press banca en Smith', ['empuje-h'], 'máquina', '0748-trqKQv2', 'Como el press banca pero guiado: ubicá el banco para que la barra baje al pecho.', 'press banca en Smith técnica');
+mk('pressCerrado', 'ex-press-cerrado', 'Press banca agarre cerrado', ['empuje-h', 'triceps'], 'barra', null, 'Manos al ancho de hombros, codos cerca del cuerpo; trabaja más el tríceps.', 'press banca agarre cerrado técnica');
+// empuje vertical
+mk('pressHombroMaq', 'ex-press-hombro-maq', 'Press de hombros (máquina)', ['empuje-v'], 'máquina', '0603-67n3r98', 'Espalda apoyada, empujá sin arquear la lumbar ni subir los hombros hacia las orejas.', 'press de hombros máquina técnica');
+mk('pressHombroSmith', 'ex-press-hombro-smith', 'Press de hombros en Smith', ['empuje-v'], 'máquina', '0766-903mzG8', 'Sentado con respaldo, bajá la barra hasta la altura de la barbilla.', 'press de hombros en Smith técnica');
+mk('arnold', 'ex-arnold', 'Press Arnold', ['empuje-v'], 'mancuernas', '2137-Xy4jlWA', 'Rotá las palmas mientras subís; pesos más livianos que en el press normal.', 'press arnold técnica');
+// tirón horizontal
+mk('remoMancuerna', 'ex-remo-mancuerna', 'Remo a una mano con mancuerna', ['tiron-h'], 'mancuernas', '0292-C0MA9bC', 'Apoyá una mano y una rodilla en el banco, espalda plana, tirá el codo hacia la cadera.', 'remo con mancuerna a una mano técnica');
+mk('remoApoyo', 'ex-remo-apoyo', 'Remo con apoyo de pecho (máquina)', ['tiron-h'], 'máquina', '1350-7I6LNUG', 'Pecho contra el respaldo: la espalda baja no trabaja de más; apretá escápulas al final.', 'remo en máquina con apoyo de pecho técnica');
+mk('remoTbar', 'ex-remo-tbar', 'Remo en T (máquina)', ['tiron-h'], 'máquina', '0606-aaXr7ld', 'Pecho apoyado, tirá hacia el abdomen manteniendo la espalda neutra.', 'remo en T máquina técnica');
+// tirón vertical
+mk('jalonNeutro', 'ex-jalon-neutro', 'Jalón agarre neutro', ['tiron-v'], 'polea', '0818-rkg41Fb', 'Agarre en paralelo, tirá hacia el pecho alto con los codos hacia abajo.', 'jalón agarre neutro técnica');
+mk('jalonMaq', 'ex-jalon-maq', 'Jalón en máquina (palanca)', ['tiron-v'], 'máquina', '0579-7F1DVzn', 'Tirá con la espalda, no con los brazos; subí controlado.', 'jalón en máquina palanca técnica');
+mk('dominadas', 'ex-dominadas-libres', 'Dominadas (chin-up)', ['tiron-v'], 'peso corporal', '1326-T2mxWqc', 'Escápulas abajo antes de tirar, mentón sobre la barra, bajada completa y controlada.', 'dominadas supinas técnica');
+// hombros
+mk('elevLatPolea', 'ex-elev-lat-polea', 'Elevaciones laterales en polea', ['hombro-lat'], 'polea', '0178-goJ6ezq', 'Tensión constante: subí hasta la altura del hombro sin balancear el torso.', 'elevación lateral en polea técnica');
+mk('elevLatMaq', 'ex-elev-lat-maq', 'Elevaciones laterales (máquina)', ['hombro-lat'], 'máquina', '0584-dRTfGZT', 'Codos apenas flexionados, subí sin encoger los hombros.', 'elevación lateral máquina técnica');
+mk('facePull', 'ex-face-pull', 'Face pull (polea con cuerda)', ['hombro-post'], 'polea', null, 'Polea a la altura de la cara, tirá hacia la frente separando las manos; codos altos. Peso liviano.', 'face pull técnica');
+mk('pajaroManc', 'ex-pajaro-manc', 'Vuelos posteriores con mancuernas', ['hombro-post'], 'mancuernas', '0383-EAs3xL9', 'Torso inclinado, abrí los brazos hacia los lados sin balancear; mancuernas livianas.', 'vuelos posteriores mancuernas técnica');
+mk('pajaroMaq', 'ex-pajaro-maq', 'Pájaro (máquina)', ['hombro-post'], 'máquina', '0602-myfUsKf', 'Pecho contra el respaldo, abrí los brazos hacia atrás apretando la parte alta de la espalda.', 'pec deck inverso pájaro técnica');
+// bíceps
+mk('curlEz', 'ex-curl-ez', 'Curl con barra Z', ['biceps'], 'barra', '0447-6TG6x2w', 'Codos pegados al torso; la barra Z es más cómoda para las muñecas.', 'curl barra z técnica');
+mk('curlMartillo', 'ex-curl-martillo', 'Curl martillo', ['biceps'], 'mancuernas', '0313-slDvUAU', 'Palmas enfrentadas, sin balancear el torso.', 'curl martillo técnica');
+mk('curlAlterno', 'ex-curl-alterno', 'Curl alterno con mancuernas', ['biceps'], 'mancuernas', '0285-BU15nH4', 'Subí girando la muñeca y bajá lento.', 'curl alterno mancuernas técnica');
+mk('curlInclinado', 'ex-curl-inclinado', 'Curl inclinado', ['biceps'], 'mancuernas', '0318-ae9UoXQ', 'Banco a 45°, brazos colgando: más estiramiento del bíceps. Pesos más livianos.', 'curl inclinado mancuernas técnica');
+mk('curlPolea', 'ex-curl-polea', 'Curl en polea', ['biceps'], 'polea', '0868-G08RZcQ', 'Tensión constante, codos fijos al costado.', 'curl en polea técnica');
+mk('curlConcentrado', 'ex-curl-concentrado', 'Curl concentrado', ['biceps'], 'mancuernas', '0297-gvsWLQw', 'Sentado, codo apoyado en la cara interna del muslo; subí lento y apretá arriba.', 'curl concentrado técnica');
+// tríceps
+mk('tricepsCuerda', 'ex-triceps-cuerda', 'Tríceps en polea con cuerda', ['triceps'], 'polea', '0200-dU605di', 'Codos pegados, abrí la cuerda al final del movimiento.', 'tríceps en polea con cuerda técnica');
+mk('frances', 'ex-frances', 'Press francés (barra)', ['triceps'], 'barra', '0060-h8LFzo9', 'Acostado, bajá la barra hacia la frente con los codos fijos y apuntando arriba.', 'press francés técnica');
+mk('tricepsManc', 'ex-triceps-manc', 'Extensión de tríceps con mancuerna', ['triceps'], 'mancuernas', '0430-PdmaD0N', 'Mancuerna sostenida con las dos manos sobre la cabeza; solo se mueven los antebrazos.', 'extensión de tríceps con mancuerna técnica');
+// gemelos
+mk('gemelosPrensa', 'ex-gemelos-prensa', 'Gemelos en prensa', ['gemelos'], 'máquina', '1391-ykHcWme', 'Rango completo: estirá abajo y subí en la punta de los pies, con pausa arriba.', 'gemelos en prensa técnica');
+mk('gemelosPie', 'ex-gemelos-pie', 'Gemelos de pie (máquina)', ['gemelos'], 'máquina', '0605-ykUOVze', 'Rango completo con pausa arriba y abajo.', 'gemelos de pie máquina técnica');
+mk('gemelosEscalon', 'ex-gemelos-escalon', 'Gemelos en escalón', ['gemelos'], 'peso corporal', '1490-6HmFgmx', 'En el borde de un escalón, bajá el talón y subí en punta de pie; agarrate para equilibrio.', 'gemelos en escalón técnica');
+// core
+mk('plancha', 'ex-plancha', 'Plancha', ['core'], 'peso corporal', null, 'Cuerpo en línea de cabeza a talones, glúteos y abdomen apretados, sin hundir la cintura. Respirá normal.', 'plancha abdominal técnica', { unit: 'seg', noWeight: true, range: '30-45 seg' });
+mk('planchaLat', 'ex-plancha-lateral', 'Plancha lateral', ['core'], 'peso corporal', '0705-RKjH6Lt', 'Apoyá antebrazo y rodillas (fácil) o pies; cuerpo en línea. Contá segundos por lado.', 'plancha lateral técnica', { unit: 'seg', noWeight: true, range: '20-30 seg por lado' });
+mk('pallof', 'ex-pallof', 'Pallof press (polea o banda)', ['core'], 'polea', '0979-9pa4H5m', 'De costado a la polea, empujá las manos al frente sin dejar que el torso gire. Anti-rotación.', 'pallof press técnica', { noWeight: true, range: '10 por lado' });
+mk('birdDog', 'ex-bird-dog', 'Bird dog', ['core'], 'peso corporal', null, 'En cuatro apoyos, estirá brazo y pierna opuestos sin rotar la pelvis; aguantá 5 seg.', 'bird dog ejercicio técnica', { noWeight: true, range: '6 por lado' });
+mk('crunchPolea', 'ex-crunch-polea', 'Crunch en polea', ['core'], 'polea', '0175-WW95auq', 'De rodillas, flexioná el tronco llevando los codos hacia las rodillas; sin tirar con los brazos.', 'crunch en polea técnica', { noWeight: true, range: '12-15' });
+mk('rodillasColgado', 'ex-rodillas-colgado', 'Elevación de rodillas colgado', ['core'], 'barra', '0011-03lzqwk', 'Colgado de la barra, subí las rodillas sin balancearte. Evitalo si te molesta la espalda baja.', 'elevación de rodillas colgado técnica', { noWeight: true, range: '8-12' });
+mk('curlUp', 'ex-curl-up', 'Curl-up (McGill)', ['core'], 'peso corporal', '3016-g2oKspu', 'Manos bajo la zona lumbar, levantá solo cabeza y hombros unos centímetros y aguantá 8-10 seg.', 'McGill curl up técnica', { noWeight: true, range: '6-8' });
+
+const rangeFor = (item, ex) => (ex && ex.range) || item.repRange;
+const I = (slotId, pattern, sets, repRange, options, extra) => ({ type: 'slot', slotId, pattern, sets, repRange, options, ...(extra || {}) });
+const coreCircuit = (d, last) => [
+  I(`d${d}-core1`, 'core', 2, '8 por lado', [EX.deadBug], { core: true }),
+  I(`d${d}-core2`, 'core', 2, '30-45 seg', [EX.plancha], { core: true }),
+  I(`d${d}-core3`, 'core', 2, '20-30 seg por lado', [EX.planchaLat], { core: true }),
+  I(`d${d}-core4`, 'core', 2, '10 por lado', last, { core: true }),
+];
+
+// ---- Rutina: todos los ejercicios son "slots" cambiables dentro de su patrón de movimiento ----
 const ROUTINE = {
   1: { label: 'Día 1', exercises: [
-    { type: 'fixed', ex: EX.sentadilla, sets: 4, repRange: '6-8' },
-    { type: 'fixed', ex: EX.pressBanca, sets: 3, repRange: '6-8' },
-    { type: 'fixed', ex: EX.remoBarraManc, sets: 3, repRange: '8-10' },
-    { type: 'fixed', ex: EX.pressMilitar, sets: 2, repRange: '8-10' },
-    { type: 'fixed', ex: EX.curlBiceps, sets: 2, repRange: '10-12' },
+    I('d1-pierna', 'sentadilla', 3, '6-8', [EX.sentadilla, EX.prensaPiernas], { amrap: true }),
+    I('d1-empuje', 'empuje-h', 3, '6-8', [EX.pressBanca, EX.pressManc], { amrap: true }),
+    I('d1-tiron', 'tiron-h', 3, '8-10', [EX.remoBarraManc, EX.remoApoyo]),
+    I('d1-hombro', 'empuje-v', 2, '8-10', [EX.pressMilitar, EX.pressMilitarManc]),
+    I('d1-ss-post', 'hombro-post', 2, '12-15', [EX.facePull, EX.pajaroManc], { ss: 'A' }),
+    I('d1-ss-lat', 'hombro-lat', 2, '12-15', [EX.elevLateral, EX.elevLatPolea], { ss: 'A' }),
+    ...coreCircuit(1, [EX.pallof, EX.birdDog, EX.crunchPolea]),
   ]},
   2: { label: 'Día 2', exercises: [
-    { type: 'slot', slotId: 'd2-pesomuerto', sets: 3, repRange: '6-8', options: [EX.pesomuertoConv, EX.pesomuertoRum] },
-    { type: 'slot', slotId: 'd2-empuje', sets: 3, repRange: '6-10', options: [EX.pressInclinado, EX.fondosAsistidos] },
-    { type: 'slot', slotId: 'd2-tiron', sets: 3, repRange: '8-10', options: [EX.dominadasAsist, EX.jalonPecho] },
-    { type: 'slot', slotId: 'd2-pierna', sets: 2, repRange: '10-12', options: [EX.zancadas, EX.prensaPiernas] },
-    { type: 'slot', slotId: 'd2-triceps', sets: 2, repRange: '10-12', options: [EX.tricepsPolea, EX.tricepsSobreCabeza] },
-    { type: 'slot', slotId: 'd2-isquios', sets: 2, repRange: '10-12', options: [EX.curlFemoral, EX.puente] },
+    I('d2-bisagra', 'bisagra', 3, '6-8', [EX.pesomuertoRum, EX.pesomuertoConv]),
+    I('d2-empuje', 'empuje-h', 3, '6-10', [EX.pressInclinado, EX.inclManc]),
+    I('d2-tiron', 'tiron-v', 3, '8-10', [EX.dominadasAsist, EX.jalonPecho]),
+    I('d2-isquios', 'isquios', 2, '10-12', [EX.curlFemoral, EX.puente]),
+    I('d2-ss-bi', 'biceps', 2, '10-12', [EX.curlBiceps, EX.curlMartillo], { ss: 'A' }),
+    I('d2-ss-tri', 'triceps', 2, '10-12', [EX.tricepsPolea, EX.tricepsSobreCabeza], { ss: 'A' }),
+    ...coreCircuit(2, [EX.pallof, EX.birdDog, EX.crunchPolea]),
   ]},
   3: { label: 'Día 3', exercises: [
-    { type: 'slot', slotId: 'd3-pierna', sets: 3, repRange: '8-10', options: [EX.sentadilla, EX.prensaPiernas] },
-    { type: 'slot', slotId: 'd3-empuje', sets: 3, repRange: '8-10', options: [EX.pressBanca, EX.pressInclinado] },
-    { type: 'slot', slotId: 'd3-tiron', sets: 3, repRange: '8-10', options: [EX.remoMaquina, EX.remoTRX] },
-    { type: 'fixed', ex: EX.pressMilitarManc, sets: 2, repRange: '10-12' },
-    { type: 'fixed', ex: EX.elevLateral, sets: 2, repRange: '12-15' },
-    { type: 'fixed', ex: EX.curlBiceps, sets: 2, repRange: '12' },
-    { type: 'fixed', ex: EX.tricepsPolea, sets: 2, repRange: '12' },
+    I('d3-pierna', 'sentadilla', 3, '8-10', [EX.prensaPiernas, EX.sentadilla]),
+    I('d3-empuje', 'empuje-h', 3, '8-10', [EX.pressBanca, EX.pressInclinado]),
+    I('d3-tiron', 'tiron-h', 3, '8-10', [EX.remoMaquina, EX.remoTRX, EX.jalonPecho]),
+    I('d3-ss-bi', 'biceps', 2, '12', [EX.curlBiceps, EX.curlMartillo], { ss: 'B' }),
+    I('d3-ss-tri', 'triceps', 2, '12', [EX.tricepsPolea, EX.tricepsSobreCabeza], { ss: 'B' }),
+    ...coreCircuit(3, [EX.pallof, EX.birdDog, EX.crunchPolea]),
   ]},
   4: { label: 'Casa', exercises: [
-    { type: 'slot', slotId: 'd4-empuje', sets: 3, repRange: '8-15', options: [EX.flexiones, EX.flexionesRodillas] },
-    { type: 'slot', slotId: 'd4-pierna', sets: 3, repRange: '12-15', options: [EX.sentadillaLibre, EX.zancadasCasa] },
-    { type: 'slot', slotId: 'd4-tiron', sets: 3, repRange: '8-12', options: [EX.remoInv, EX.remoInvRodillas] },
-    { type: 'slot', slotId: 'd4-gluteo', sets: 3, repRange: '12-15', options: [EX.puente, EX.puente1Pierna] },
-    { type: 'fixed', ex: EX.deadBug, sets: 3, repRange: '8-10 por lado' },
-    { type: 'fixed', ex: EX.fondosSuelo, sets: 2, repRange: '10-15' },
+    I('d4-empuje', 'empuje-h', 3, '8-15', [EX.flexiones, EX.flexionesRodillas]),
+    I('d4-pierna', 'sentadilla', 3, '12-15', [EX.sentadillaLibre, EX.zancadasCasa]),
+    I('d4-tiron', 'tiron-h', 3, '8-12', [EX.remoInv, EX.remoInvRodillas]),
+    I('d4-gluteo', 'bisagra', 3, '12-15', [EX.puente, EX.puente1Pierna]),
+    I('d4-triceps', 'triceps', 2, '10-15', [EX.fondosSuelo]),
+    ...coreCircuit(4, [EX.birdDog, EX.curlUp]),
   ]},
 };
 
@@ -277,13 +382,15 @@ const fmtDate = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('es-AR',
 const fmtDateShort = (iso) => new Date(iso + 'T00:00:00').toLocaleDateString('es-AR', { day: '2-digit', month: 'short' });
 const daysBetween = (isoA, isoB) => Math.round((new Date(isoB + 'T00:00:00') - new Date(isoA + 'T00:00:00')) / 86400000);
 
-const fmtPerf = (last) => `${last.weight !== '' && last.weight != null ? last.weight + 'kg × ' : ''}${last.reps !== '' && last.reps != null ? last.reps + ' reps' : ''}`;
+const fmtPerf = (last, unit) => `${last.weight !== '' && last.weight != null ? last.weight + 'kg × ' : ''}${last.reps !== '' && last.reps != null ? last.reps + (unit === 'seg' ? ' seg' : ' reps') : ''}`;
 
 const EXERCISE_BY_ID = {};
 Object.values(EX).forEach((e) => { EXERCISE_BY_ID[e.id] = e; });
 EXERCISE_BY_ID[CORE_EXERCISE.id] = CORE_EXERCISE;
 
 const ALL_EXERCISES_FLAT = Object.values(EX);
+const POOL = {};
+ALL_EXERCISES_FLAT.forEach((e) => (e.pats || []).forEach((p) => { (POOL[p] = POOL[p] || []).push(e); }));
 
 function defaultSelectedVariants(dayKey) {
   const map = {};
@@ -299,7 +406,6 @@ function emptyLogForDay(dayKey, selectedVariants) {
     const exId = item.type === 'fixed' ? item.ex.id : (selectedVariants[item.slotId] || item.options[0].id);
     log[exId] = Array.from({ length: item.sets }, () => ({ weight: '', reps: '' }));
   });
-  log[CORE_EXERCISE.id] = Array.from({ length: CORE_EXERCISE.sets }, () => ({ weight: '', reps: '' }));
   return log;
 }
 
@@ -345,7 +451,25 @@ function lastSetsOf(sessions, exId) {
   return [];
 }
 // Doble progresión: si completás todas las series en el tope del rango -> subís peso; si no, sumás reps con el mismo peso.
-function suggestNext(sessions, exId, sets, repRange) {
+const e1rm = (w, r) => {
+  const wt = parseFloat(w) || 0; const rp = parseFloat(r) || 0;
+  if (wt <= 0 || rp < 1 || rp > 12) return 0;
+  return Math.round(wt * (1 + rp / 30) * 2) / 2; // fórmula de Epley
+};
+// AMRAP: una serie al límite técnico (1-2 reps antes del fallo) cada ~4 semanas en los básicos; sirve para estimar el 1RM sin testearlo
+function amrapInfo(sessions, exId) {
+  let n = 0; let lastDate = null;
+  for (const s of sessions) {
+    if (!s.entries[exId]) continue;
+    if (bestOf(s.entries[exId])) n++;
+    if (!lastDate && s.entries[exId].some((x) => x.amrap)) lastDate = s.date;
+  }
+  return { due: n >= 2 && (!lastDate || daysBetween(lastDate, todayISO()) >= 28), lastDate };
+}
+// Doble progresión: si completás todas las series en el tope del rango -> subís peso; si no, sumás reps con el mismo peso.
+function suggestNext(sessions, exId, sets, repRange, opts) {
+  const o = opts || {};
+  const isSeg = o.unit === 'seg';
   const range = parseRange(repRange);
   if (!range || exId === 'core-opcional') return null;
   const lo = range[0], hi = range[1];
@@ -355,13 +479,20 @@ function suggestNext(sessions, exId, sets, repRange) {
     const filled = s.entries[exId].filter((x) => (parseFloat(x.reps) || 0) > 0);
     if (filled.length) hist.push({ date: s.date, sets: filled.map((x) => ({ w: parseFloat(x.weight) || 0, r: parseFloat(x.reps) || 0 })) });
   }
-  if (!hist.length) return { text: 'Sin historial todavía: empezá liviano, dejando 2-3 reps en reserva.' };
+  if (!hist.length) return { text: isSeg ? `Sin historial: empezá con ${lo} seg por serie, con buena postura.` : 'Sin historial todavía: empezá liviano, dejando 2-3 reps en reserva.' };
   const last = hist[0];
   const W = Math.max(...last.sets.map((x) => x.w));
   const reps = last.sets.map((x) => x.r);
   const minR = Math.min(...reps);
   const days = daysBetween(last.date, todayISO());
-  const desc = W > 0 ? `${fmtKg(W)} kg × ${reps.join('/')}` : `${reps.join('/')} reps`;
+  const desc = W > 0 ? `${fmtKg(W)} kg × ${reps.join('/')}` : `${reps.join('/')} ${isSeg ? 'seg' : 'reps'}`;
+  if (o.deload) {
+    if (W > 0) {
+      const w = Math.max(2.5, roundTo(W * 0.6, 2.5));
+      return { text: `Semana liviana: ~60% (${fmtKg(w)} kg), ${Math.max(1, sets - 1)} series, sin cansarte.`, weight: w };
+    }
+    return { text: `Semana liviana: ${Math.max(1, sets - 1)} series cómodas, lejos del límite.` };
+  }
   if (days >= 21) {
     if (W > 0) {
       const w = Math.max(2.5, roundTo(W * 0.65, 2.5));
@@ -371,6 +502,10 @@ function suggestNext(sessions, exId, sets, repRange) {
   }
   if (W === 0) {
     const atTop = reps.length >= sets && reps.every((r) => r >= hi);
+    if (isSeg) {
+      if (atTop) return { text: `Última vez ${desc}: llegaste a ${hi} seg → pasá a una variante más difícil.` };
+      return { text: `Última vez ${desc}. Sumá ~5 seg por serie: apuntá a ${Math.min(hi, minR + 5)}+ seg.` };
+    }
     if (atTop) return { text: `Última vez ${desc}: tope del rango (${hi}) en todas → pasá a una variante más difícil o sumá peso (mochila).` };
     return { text: `Última vez ${desc}. Sumá 1 rep por serie: apuntá a ${Math.min(hi, minR + 1)}+ en todas.` };
   }
@@ -401,13 +536,18 @@ function bestOf(sets) {
 }
 function buildSummary(all, date, day, cleaned, durationMin) {
   const others = all.filter((s) => !(s.date === date && s.day === day));
-  const out = { prs: [], progressed: [], same: [], lower: [], nuevos: [], durationMin, setsDone: 0 };
+  const out = { prs: [], progressed: [], same: [], lower: [], nuevos: [], amrap: [], durationMin, setsDone: 0 };
   Object.entries(cleaned).forEach(([exId, sets]) => {
     out.setsDone += sets.filter((x) => x.weight !== '' || x.reps !== '').length;
     if (exId === 'core-opcional') return;
+    const name = (EXERCISE_BY_ID[exId] && EXERCISE_BY_ID[exId].name) || exId;
+    const flagged = sets.filter((x) => x.amrap && e1rm(x.weight, x.reps) > 0);
+    if (flagged.length) {
+      const top = flagged.reduce((a, b) => (e1rm(b.weight, b.reps) > e1rm(a.weight, a.reps) ? b : a), flagged[0]);
+      out.amrap.push(`${name}: ${top.weight} kg × ${top.reps} → 1RM est. ~${e1rm(top.weight, top.reps)} kg`);
+    }
     const cur = bestOf(sets);
     if (!cur) return;
-    const name = (EXERCISE_BY_ID[exId] && EXERCISE_BY_ID[exId].name) || exId;
     const prevAll = others.filter((s) => s.entries[exId]).map((s) => bestOf(s.entries[exId])).filter(Boolean);
     if (!prevAll.length) { out.nuevos.push(name); return; }
     const prevSess = others.find((s) => s.date < date && s.entries[exId] && bestOf(s.entries[exId]));
@@ -420,6 +560,21 @@ function buildSummary(all, date, day, cleaned, durationMin) {
     else out.lower.push(name);
   });
   return out;
+}
+// semanas liviana: se sugiere tras 6+ semanas seguidas con 2 o más entrenos por semana
+function trainedWeeks(sessions) {
+  const today = todayISO(); let n = 0;
+  for (let i = 1; i <= 12; i++) {
+    const dates = new Set(sessions.filter((s) => { const d = daysBetween(s.date, today); return d >= 7 * i - 6 && d <= 7 * i; }).map((s) => s.date));
+    if (dates.size >= 2) n++; else break;
+  }
+  return n;
+}
+function shouldSuggestDeload(sessions, st) {
+  const today = todayISO();
+  if (st.deloadFrom && daysBetween(st.deloadFrom, today) < 42) return false;
+  if (st.deloadDismissed && daysBetween(st.deloadDismissed, today) < 14) return false;
+  return trainedWeeks(sessions) >= 6;
 }
 
 function GymTracker() {
@@ -450,6 +605,9 @@ function GymTracker() {
   const [summary, setSummary] = useState(null);
   const [draftOffer, setDraftOffer] = useState(null);
   const skipResetRef = useRef(false);
+  const [settings, setSettings] = useState({});
+  const [progressMode, setProgressMode] = useState('peso');
+  const [bwWaistInput, setBwWaistInput] = useState('');
 
   useEffect(() => {
     if (SUPABASE_URL.includes('PEGA_ACA') || SUPABASE_ANON_KEY.includes('PEGA_ACA')) {
@@ -459,7 +617,7 @@ function GymTracker() {
     (async () => {
       setLoadError(null);
       try {
-        const [s, bw, bd, act] = await Promise.all([loadKey('sessions', []), loadKey('bodyweights', []), loadKey('backdays', []), loadKey('activity', {})]);
+        const [s, bw, bd, act, st] = await Promise.all([loadKey('sessions', []), loadKey('bodyweights', []), loadKey('backdays', []), loadKey('activity', {}), loadKey('settings', {})]);
         const sess = s || []; const bws = bw || [];
         const sl = lsGet('sessions') || []; const bl = lsGet('bodyweights') || [];
         if (sess.length === 0 && bws.length === 0 && (sl.length > 0 || bl.length > 0)) {
@@ -468,8 +626,8 @@ function GymTracker() {
         } else if (sess.length > 0 || bws.length > 0) {
           lsSet('sessions', sess); lsSet('bodyweights', bws);
         }
-        lsSet('backdays', bd || []); lsSet('activity', act || {});
-        setSessions(sess); setBodyweights(bws); setBackdays(bd || []); setActivity(act || {});
+        lsSet('backdays', bd || []); lsSet('activity', act || {}); lsSet('settings', st || {});
+        setSessions(sess); setBodyweights(bws); setBackdays(bd || []); setActivity(act || {}); setSettings(st || {});
         const dr = lsGet('draft');
         if (dr && dr.entries && hasEntryData(dr.entries)) setDraftOffer(dr);
       } catch (e) {
@@ -500,6 +658,9 @@ function GymTracker() {
     setSessions(s); setBodyweights(b); setBackdays(bd);
     const act = { ...(data.activity && typeof data.activity === 'object' && !Array.isArray(data.activity) ? data.activity : {}), ...activity };
     setActivity(act);
+    const stg = { ...(data.settings && typeof data.settings === 'object' && !Array.isArray(data.settings) ? data.settings : {}), ...settings };
+    setSettings(stg);
+    await persist('settings', stg);
     await persist('sessions', s); await persist('bodyweights', b); await persist('backdays', bd); await persist('activity', act);
   };
 
@@ -633,14 +794,15 @@ function GymTracker() {
     const defaults = defaultSelectedVariants(session.day);
     ROUTINE[session.day].exercises.forEach((item) => {
       if (item.type === 'slot') {
-        const found = item.options.find((o) => session.entries[o.id]);
+        const pool = [...item.options, ...(POOL[item.pattern] || [])];
+        const found = pool.find((o) => session.entries[o.id]);
         if (found) defaults[item.slotId] = found.id;
       }
     });
     setSelectedVariants(defaults);
     const base = emptyLogForDay(session.day, defaults);
     Object.entries(session.entries).forEach(([exId, sets]) => {
-      base[exId] = sets.map((s) => ({ weight: s.weight ?? '', reps: s.reps ?? '' }));
+      base[exId] = sets.map((s) => ({ weight: s.weight ?? '', reps: s.reps ?? '', ...(s.amrap ? { amrap: true } : {}) }));
     });
     setEntries(base);
     setNote(session.note || '');
@@ -674,13 +836,23 @@ function GymTracker() {
 
   const handleSaveBodyweight = async () => {
     const val = parseFloat(bwInput);
-    if (!val || val <= 0) return;
+    const wc = parseFloat(bwWaistInput);
+    if (!(val > 0) && !(wc > 0)) return;
+    const existing = (bodyweights || []).find((b) => b.date === bwDate) || {};
+    const entry = { ...existing, date: bwDate };
+    if (val > 0) entry.weight = val;
+    if (wc > 0) entry.waist = wc;
     const filtered = (bodyweights || []).filter((b) => b.date !== bwDate);
-    const next = [...filtered, { date: bwDate, weight: val }].sort((a, b) => (a.date < b.date ? -1 : 1));
+    const next = [...filtered, entry].sort((a, b) => (a.date < b.date ? -1 : 1));
     setBodyweights(next);
     await persist('bodyweights', next);
     setBwInput('');
+    setBwWaistInput('');
   };
+
+  const handleStartDeload = async () => { const st = { ...settings, deloadFrom: todayISO() }; setSettings(st); await persist('settings', st); };
+  const handleEndDeload = async () => { const st = { ...settings, deloadFrom: null }; setSettings(st); await persist('settings', st); };
+  const handleDismissDeload = async () => { const st = { ...settings, deloadDismissed: todayISO() }; setSettings(st); await persist('settings', st); };
 
   const progressRows = (sessions || [])
     .filter((s) => s.entries[progressExerciseId])
@@ -688,13 +860,19 @@ function GymTracker() {
       date: s.date,
       maxWeight: Math.max(0, ...s.entries[progressExerciseId].map((x) => parseFloat(x.weight) || 0)),
       maxReps: Math.max(0, ...s.entries[progressExerciseId].map((x) => parseFloat(x.reps) || 0)),
+      est: Math.max(0, ...s.entries[progressExerciseId].map((x) => e1rm(x.weight, x.reps))),
     }))
     .sort((a, b) => (a.date > b.date ? 1 : -1));
   const useReps = progressRows.every((r) => r.maxWeight === 0);
-  const progressUnit = useReps ? 'REPS' : 'KG';
+  const exUnit = EXERCISE_BY_ID[progressExerciseId] && EXERCISE_BY_ID[progressExerciseId].unit === 'seg' ? 'SEG' : 'REPS';
+  const progressHasWeight = !useReps && progressRows.length > 0;
+  const progressUnit = useReps ? exUnit : (progressMode === 'e1rm' ? 'KG · 1RM EST.' : 'KG');
   const progressData = progressRows
-    .map((r) => ({ date: r.date, value: useReps ? r.maxReps : r.maxWeight }))
+    .map((r) => ({ date: r.date, value: useReps ? r.maxReps : (progressMode === 'e1rm' ? r.est : r.maxWeight) }))
     .filter((p) => p.value > 0);
+
+  const deloadActive = !!(settings.deloadFrom && daysBetween(settings.deloadFrom, todayISO()) >= 0 && daysBetween(settings.deloadFrom, todayISO()) <= 6);
+  const deloadSuggest = !deloadActive && shouldSuggestDeload(sessions || [], settings);
 
   if (configError) {
     return (
@@ -719,7 +897,7 @@ function GymTracker() {
           <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: COLORS.paperFaint, marginTop: 12, wordBreak: 'break-word' }}>Detalle: {loadError}</div>
           <button onClick={() => { setSessions(null); setBodyweights(null); setLoadTick((t) => t + 1); }} style={styles.saveButton}>REINTENTAR</button>
           {hasLocal && (
-            <button onClick={() => downloadJSON({ app: 'bitacora', exportedAt: new Date().toISOString(), sessions: lsGet('sessions') || [], bodyweights: lsGet('bodyweights') || [], backdays: lsGet('backdays') || [], activity: lsGet('activity') || {} }, 'bitacora-copia-local.json')}
+            <button onClick={() => downloadJSON({ app: 'bitacora', exportedAt: new Date().toISOString(), sessions: lsGet('sessions') || [], bodyweights: lsGet('bodyweights') || [], backdays: lsGet('backdays') || [], activity: lsGet('activity') || {}, settings: lsGet('settings') || {} }, 'bitacora-copia-local.json')}
               style={{ ...styles.saveButton, background: 'none', border: `1px solid ${COLORS.ironLight}`, color: COLORS.paper, marginTop: 10 }}>
               DESCARGAR COPIA LOCAL DE ESTE DISPOSITIVO
             </button>
@@ -773,12 +951,27 @@ function GymTracker() {
         <NavButton active={view === 'guide'} onClick={() => setView('guide')} label="Guía" />
       </nav>
 
+      {view === 'log' && deloadActive && (
+        <div style={styles.warnBanner}>
+          SEMANA LIVIANA activa hasta el {fmtDate(new Date(new Date(settings.deloadFrom + 'T00:00:00').getTime() + 6 * 86400000).toISOString().slice(0, 10))}: ~60% del peso de trabajo y una serie menos por ejercicio.
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}><button onClick={handleEndDeload} style={styles.warnBtn}>TERMINAR AHORA</button></div>
+        </div>
+      )}
+      {view === 'log' && deloadSuggest && (
+        <div style={styles.warnBanner}>
+          Llevás 6 semanas o más entrenando seguido. Una semana liviana (~60% del peso, una serie menos) ayuda a recuperar y a seguir progresando.
+          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+            <button onClick={handleStartDeload} style={styles.warnBtn}>EMPEZAR SEMANA LIVIANA</button>
+            <button onClick={handleDismissDeload} style={styles.warnBtn}>AHORA NO</button>
+          </div>
+        </div>
+      )}
       {view === 'log' && (
         <LogView date={date} setDate={setDate} selectedDay={selectedDay} setSelectedDay={setSelectedDay}
           entries={entries} updateSet={updateSet} note={note} setNote={setNote} handleSave={handleSave}
           saved={saved} sessions={sessions} editingSessionId={editingSessionId} handleCancelEdit={handleCancelEdit}
           selectedVariants={selectedVariants} switchVariant={switchVariant}
-          elapsed={startedAt ? fmtElapsed(now - startedAt) : null} summary={summary} applySuggestion={applySuggestion} copyLast={copyLast} />
+          elapsed={startedAt ? fmtElapsed(now - startedAt) : null} summary={summary} applySuggestion={applySuggestion} copyLast={copyLast} deload={deloadActive} />
       )}
       {view === 'history' && (
         <HistoryView sessions={sessions} expandedHistoryId={expandedHistoryId}
@@ -786,13 +979,13 @@ function GymTracker() {
       )}
       {view === 'progress' && (
         <ProgressView progressTab={progressTab} setProgressTab={setProgressTab}
-          progressExerciseId={progressExerciseId} setProgressExerciseId={setProgressExerciseId} progressData={progressData} progressUnit={progressUnit}
+          progressExerciseId={progressExerciseId} setProgressExerciseId={setProgressExerciseId} progressData={progressData} progressUnit={progressUnit} progressMode={progressMode} setProgressMode={setProgressMode} progressHasWeight={progressHasWeight} bwWaistInput={bwWaistInput} setBwWaistInput={setBwWaistInput}
           sessions={sessions} bodyweights={bodyweights} bwInput={bwInput} setBwInput={setBwInput}
           bwDate={bwDate} setBwDate={setBwDate} handleSaveBodyweight={handleSaveBodyweight}
           activity={activity} handleSaveActivity={handleSaveActivity} backdays={backdays} />
       )}
       {view === 'back' && <BackView backdays={backdays} onToggleToday={handleToggleBackToday} />}
-      {view === 'guide' && <GuideView sessions={sessions} bodyweights={bodyweights} backdays={backdays} activity={activity} onImport={handleImportBackup} />}
+      {view === 'guide' && <GuideView sessions={sessions} bodyweights={bodyweights} backdays={backdays} activity={activity} settings={settings} onImport={handleImportBackup} />}
     </div>
   );
 }
@@ -843,15 +1036,18 @@ function SuggestBox({ sug, exId, lastSets, applySuggestion, copyLast }) {
 
 function SetInputs({ ex, sets, entries, updateSet, lastSets }) {
   const ls = lastSets || [];
+  const noW = !!ex.noWeight;
+  const cols = noW ? '70px 1fr' : '70px 1fr 1fr';
+  const repsLabel = ex.unit === 'seg' ? 'SEG' : 'REPS';
   return (
     <div style={styles.setsGrid}>
-      <div style={styles.setsGridHeader}>
-        <span></span><span style={styles.setsGridHeaderCell}>KG</span><span style={styles.setsGridHeaderCell}>REPS</span>
+      <div style={{ ...styles.setsGridHeader, gridTemplateColumns: cols }}>
+        <span></span>{!noW && <span style={styles.setsGridHeaderCell}>KG</span>}<span style={styles.setsGridHeaderCell}>{repsLabel}</span>
       </div>
       {entries[ex.id]?.map((set, setIdx) => (
-        <div key={setIdx} style={styles.setRow}>
+        <div key={setIdx} style={{ ...styles.setRow, gridTemplateColumns: cols }}>
           <span style={styles.setLabel}>Serie {setIdx + 1}</span>
-          <input type="number" inputMode="decimal" value={set.weight} onChange={(e) => updateSet(ex.id, setIdx, 'weight', e.target.value)} placeholder={ls[setIdx] && ls[setIdx].weight ? String(ls[setIdx].weight) : '—'} style={styles.setInput} />
+          {!noW && <input type="number" inputMode="decimal" value={set.weight} onChange={(e) => updateSet(ex.id, setIdx, 'weight', e.target.value)} placeholder={ls[setIdx] && ls[setIdx].weight ? String(ls[setIdx].weight) : '—'} style={styles.setInput} />}
           <input type="number" inputMode="numeric" value={set.reps} onChange={(e) => updateSet(ex.id, setIdx, 'reps', e.target.value)} placeholder={ls[setIdx] && ls[setIdx].reps ? String(ls[setIdx].reps) : '—'} style={styles.setInput} />
         </div>
       ))}
@@ -859,8 +1055,61 @@ function SetInputs({ ex, sets, entries, updateSet, lastSets }) {
   );
 }
 
-function LogView({ date, setDate, selectedDay, setSelectedDay, entries, updateSet, note, setNote, handleSave, saved, sessions, editingSessionId, handleCancelEdit, selectedVariants, switchVariant, elapsed, summary, applySuggestion, copyLast }) {
+function AmrapRow({ ex, entries, sessions, updateSet }) {
+  const sets = entries[ex.id] || [];
+  const li = sets.length - 1;
+  if (li < 0) return null;
+  const flagged = !!sets[li].amrap;
+  const info = amrapInfo(sessions, ex.id);
+  const est = flagged ? e1rm(sets[li].weight, sets[li].reps) : 0;
+  return (
+    <div style={styles.amrapRow}>
+      {info.due && !flagged && (
+        <div style={styles.suggestText}>Toca <b>AMRAP</b> (cada ~4 semanas): en la última serie, con tu peso de trabajo, hacé todas las reps que puedas dejando 1-2 en reserva (sin fallo ni técnica rota).</div>
+      )}
+      <label style={{ ...styles.guideItemText, display: 'flex', gap: 8, alignItems: 'center' }}>
+        <input type="checkbox" checked={flagged} onChange={(e) => updateSet(ex.id, li, 'amrap', e.target.checked)} />
+        La última serie fue AMRAP{est > 0 ? ` · 1RM estimado ~${est} kg` : ''}
+      </label>
+    </div>
+  );
+}
+
+function SwapPanel({ item, currentEx, onPick, onClose }) {
+  const [q, setQ] = useState('');
+  const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const pool = POOL[item.pattern] || [];
+  const ordered = [...item.options, ...pool.filter((e) => !item.options.some((o) => o.id === e.id))].filter((e) => e.id !== currentEx.id);
+  const query = norm(q).trim();
+  const list = query
+    ? ALL_EXERCISES_FLAT.filter((e) => e.pats && e.pats.length && e.id !== currentEx.id &&
+        (norm(e.name).includes(query) || norm(e.equip).includes(query) || e.pats.some((p) => norm(PATTERN_LABELS[p]).includes(query)))).slice(0, 30)
+    : ordered;
+  return (
+    <div style={styles.swapPanel}>
+      <div style={styles.swapHeader}>
+        <span style={styles.suggestLabel}>{query ? 'BÚSQUEDA EN TODO EL DICCIONARIO' : 'EQUIVALENTES: ' + (PATTERN_LABELS[item.pattern] || '').toUpperCase()}</span>
+        <button onClick={onClose} style={styles.warnBtn}>CERRAR</button>
+      </div>
+      <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar (ej: smith, mancuernas, polea, prensa…)" style={{ ...styles.noteInput, resize: 'none' }} />
+      <div style={styles.swapList}>
+        {list.length === 0 && <div style={styles.guideItemText}>No encontré nada con eso.</div>}
+        {list.map((e) => (
+          <button key={e.id} onClick={() => onPick(e.id)} style={styles.swapRow}>
+            <span style={{ fontSize: 14, color: COLORS.paper, textAlign: 'left' }}>{e.name}</span>
+            <span style={styles.swapEquip}>{e.equip}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LogView({ date, setDate, selectedDay, setSelectedDay, entries, updateSet, note, setNote, handleSave, saved, sessions, editingSessionId, handleCancelEdit, selectedVariants, switchVariant, elapsed, summary, applySuggestion, copyLast, deload }) {
   const day = ROUTINE[selectedDay];
+  const [swapSlot, setSwapSlot] = useState(null);
+  useEffect(() => { setSwapSlot(null); }, [selectedDay]);
+  let num = 0;
   return (
     <div style={styles.section}>
       {editingSessionId && (
@@ -869,7 +1118,10 @@ function LogView({ date, setDate, selectedDay, setSelectedDay, entries, updateSe
           <button onClick={handleCancelEdit} style={styles.editBannerCancel}>Cancelar</button>
         </div>
       )}
-      {elapsed && <div style={styles.elapsed}>⏱ SESIÓN {elapsed}</div>}
+      <div style={styles.topRow}>
+        <span style={{ ...styles.elapsed, marginBottom: 0 }}>{elapsed ? '⏱ SESIÓN ' + elapsed : ''}</span>
+        <a href="https://snap-fit.de/#studios_front" target="_blank" rel="noopener noreferrer" style={styles.exGifToggle}>OCUPACIÓN DEL GYM ↗</a>
+      </div>
       <div style={styles.controlsRow}>
         <div style={styles.dayTabs}>
           {Object.keys(ROUTINE).map(Number).map((d) => (
@@ -887,90 +1139,68 @@ function LogView({ date, setDate, selectedDay, setSelectedDay, entries, updateSe
       )}
       <div style={styles.exerciseList}>
         {day.exercises.map((item, idx) => {
-          if (item.type === 'fixed') {
-            const ex = item.ex;
-            const last = lastPerformance(sessions, ex.id);
-            return (
-              <div key={ex.id} style={styles.exerciseCard}>
+          const prev = day.exercises[idx - 1];
+          const firstCore = item.core && !(prev && prev.core);
+          if (!item.core) num += 1;
+          const currentExId = selectedVariants[item.slotId];
+          const currentEx = EXERCISE_BY_ID[currentExId] || item.options[0];
+          const tabs = item.options.some((o) => o.id === currentEx.id) ? item.options : [...item.options, currentEx];
+          const rng = rangeFor(item, currentEx);
+          const unitLbl = currentEx.unit === 'seg' ? '' : ' reps';
+          const last = lastPerformance(sessions, currentEx.id);
+          const lastSets = lastSetsOf(sessions, currentEx.id);
+          const isOpen = swapSlot === item.slotId;
+          return (
+            <React.Fragment key={item.slotId}>
+              {firstCore && (
+                <div style={styles.coreHeader}>
+                  <div style={styles.guideCardTitle}>CIRCUITO DE CORE</div>
+                  <div style={styles.guideCardSubtitle}>2-3 rondas seguidas, 30 seg de pausa entre ejercicios (6-8 min)</div>
+                </div>
+              )}
+              <div style={styles.exerciseCard}>
                 <div style={styles.exerciseHeader}>
-                  <span style={styles.exerciseNum}>{String(idx + 1).padStart(2, '0')}</span>
+                  <span style={styles.exerciseNum}>{item.core ? '·' : String(num).padStart(2, '0')}</span>
                   <div style={{ flex: 1 }}>
-                    <div style={styles.exerciseName}>{ex.name}</div>
-                    <div style={styles.exerciseMeta}>{item.sets} series · {item.repRange} reps</div>
+                    <div style={styles.exerciseName}>{currentEx.name}</div>
+                    <div style={styles.exerciseMeta}>
+                      {item.sets} series · {rng}{unitLbl}
+                      {item.ss ? <span style={styles.ssTag}> · SUPERSERIE {item.ss}</span> : null}
+                    </div>
                   </div>
                 </div>
-                <ExerciseInfoLinks ex={ex} />
+                <div style={styles.variantTabs}>
+                  {tabs.length > 1 && tabs.map((opt) => (
+                    <button key={opt.id} onClick={() => switchVariant(item.slotId, opt.id, item.sets)}
+                      style={{ ...styles.variantTab, ...(opt.id === currentEx.id ? styles.variantTabActive : {}) }}>
+                      {opt.name}
+                    </button>
+                  ))}
+                  <button onClick={() => setSwapSlot(isOpen ? null : item.slotId)} style={{ ...styles.variantTab, borderStyle: 'dashed', color: COLORS.ember }}>↔ CAMBIAR</button>
+                </div>
+                {isOpen && (
+                  <SwapPanel item={item} currentEx={currentEx} onClose={() => setSwapSlot(null)}
+                    onPick={(exId) => { switchVariant(item.slotId, exId, item.sets); setSwapSlot(null); }} />
+                )}
+                <ExerciseInfoLinks ex={currentEx} />
                 {last && (
                   <div style={styles.lastPerf}>
                     <span style={styles.lastPerfLabel}>ÚLTIMA VEZ</span>
-                    <span style={styles.lastPerfValue}>{fmtPerf(last)} · {fmtDateShort(last.date)}</span>
+                    <span style={styles.lastPerfValue}>{fmtPerf(last, currentEx.unit)} · {fmtDateShort(last.date)}</span>
                   </div>
                 )}
-                <SuggestBox sug={suggestNext(sessions, ex.id, item.sets, item.repRange)} exId={ex.id} lastSets={lastSetsOf(sessions, ex.id)} applySuggestion={applySuggestion} copyLast={copyLast} />
-                <SetInputs ex={ex} sets={item.sets} entries={entries} updateSet={updateSet} lastSets={lastSetsOf(sessions, ex.id)} />
+                <SuggestBox sug={suggestNext(sessions, currentEx.id, item.sets, rng, { unit: currentEx.unit, deload })} exId={currentEx.id} lastSets={lastSets} applySuggestion={applySuggestion} copyLast={copyLast} />
+                <SetInputs ex={currentEx} sets={item.sets} entries={entries} updateSet={updateSet} lastSets={lastSets} />
+                {item.amrap && <AmrapRow ex={currentEx} entries={entries} sessions={sessions} updateSet={updateSet} />}
               </div>
-            );
-          }
-          const currentExId = selectedVariants[item.slotId];
-          const currentEx = item.options.find((o) => o.id === currentExId) || item.options[0];
-          const last = lastPerformance(sessions, currentEx.id);
-          return (
-            <div key={item.slotId} style={styles.exerciseCard}>
-              <div style={styles.exerciseHeader}>
-                <span style={styles.exerciseNum}>{String(idx + 1).padStart(2, '0')}</span>
-                <div style={{ flex: 1 }}>
-                  <div style={styles.exerciseName}>{currentEx.name}</div>
-                  <div style={styles.exerciseMeta}>{item.sets} series · {item.repRange} reps</div>
-                </div>
-              </div>
-              <div style={styles.variantTabs}>
-                {item.options.map((opt) => (
-                  <button key={opt.id} onClick={() => switchVariant(item.slotId, opt.id, item.sets)}
-                    style={{ ...styles.variantTab, ...(opt.id === currentExId ? styles.variantTabActive : {}) }}>
-                    {opt.name}
-                  </button>
-                ))}
-              </div>
-              <ExerciseInfoLinks ex={currentEx} />
-              {last && (
-                <div style={styles.lastPerf}>
-                  <span style={styles.lastPerfLabel}>ÚLTIMA VEZ</span>
-                  <span style={styles.lastPerfValue}>{fmtPerf(last)} · {fmtDateShort(last.date)}</span>
-                </div>
-              )}
-              <SuggestBox sug={suggestNext(sessions, currentEx.id, item.sets, item.repRange)} exId={currentEx.id} lastSets={lastSetsOf(sessions, currentEx.id)} applySuggestion={applySuggestion} copyLast={copyLast} />
-              <SetInputs ex={currentEx} sets={item.sets} entries={entries} updateSet={updateSet} lastSets={lastSetsOf(sessions, currentEx.id)} />
-            </div>
+            </React.Fragment>
           );
         })}
-
-        <div style={{ ...styles.exerciseCard, ...styles.coreCard }}>
-          <div style={styles.exerciseHeader}>
-            <span style={styles.exerciseNum}>+</span>
-            <div style={{ flex: 1 }}>
-              <div style={styles.exerciseName}>{CORE_EXERCISE.name}</div>
-              <div style={styles.exerciseMeta}>opcional · series x reps o segundos</div>
-            </div>
-          </div>
-          <ExerciseInfoLinks ex={CORE_EXERCISE} />
-          <div style={styles.setsGrid}>
-            <div style={styles.setsGridHeader}>
-              <span></span><span style={styles.setsGridHeaderCell}>EJERCICIO</span><span style={styles.setsGridHeaderCell}>REPS/SEG</span>
-            </div>
-            {entries[CORE_EXERCISE.id]?.map((set, setIdx) => (
-              <div key={setIdx} style={styles.setRow}>
-                <span style={styles.setLabel}>Serie {setIdx + 1}</span>
-                <input type="text" value={set.weight} onChange={(e) => updateSet(CORE_EXERCISE.id, setIdx, 'weight', e.target.value)} placeholder="ej: plancha" style={styles.setInput} />
-                <input type="text" value={set.reps} onChange={(e) => updateSet(CORE_EXERCISE.id, setIdx, 'reps', e.target.value)} placeholder="ej: 30s" style={styles.setInput} />
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
 
       <div style={styles.noteCard}>
         <span style={styles.noteLabel}>NOTA DE LA SESIÓN (opcional)</span>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej: me costó la última serie, subir peso próxima vez..." style={styles.noteInput} rows={2} />
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ej: me costó la última serie, la espalda estuvo bien…" style={styles.noteInput} rows={2} />
       </div>
 
       {saved && summary && (
@@ -978,6 +1208,7 @@ function LogView({ date, setDate, selectedDay, setSelectedDay, entries, updateSe
           <div style={styles.summaryTitle}>RESUMEN DE LA SESIÓN</div>
           <div style={styles.summaryLine}>{summary.setsDone} series registradas{summary.durationMin ? ` · ${summary.durationMin} min` : ''}</div>
           {summary.prs.length > 0 && <div style={{ ...styles.summaryLine, color: COLORS.ember, fontWeight: 700 }}>★ RÉCORD: {summary.prs.join(', ')}</div>}
+          {summary.amrap.map((a, i) => <div key={i} style={{ ...styles.summaryLine, color: COLORS.paper }}>AMRAP · {a}</div>)}
           {summary.progressed.length > 0 && <div style={styles.summaryLine}>↑ Mejoraron: {summary.progressed.join(', ')}</div>}
           {summary.same.length > 0 && <div style={styles.summaryLine}>= Igual que la última vez: {summary.same.join(', ')}</div>}
           {summary.lower.length > 0 && <div style={styles.summaryLine}>↓ Por debajo de la última vez: {summary.lower.join(', ')}</div>}
@@ -1057,7 +1288,10 @@ function HistoryView({ sessions, expandedHistoryId, setExpandedHistoryId, handle
   );
 }
 
-function ProgressView({ progressTab, setProgressTab, progressExerciseId, setProgressExerciseId, progressData, progressUnit, sessions, bodyweights, bwInput, setBwInput, bwDate, setBwDate, handleSaveBodyweight, activity, handleSaveActivity, backdays }) {
+function ProgressView({ progressTab, setProgressTab, progressExerciseId, setProgressExerciseId, progressData, progressUnit, progressMode, setProgressMode, progressHasWeight, bwWaistInput, setBwWaistInput, sessions, bodyweights, bwInput, setBwInput, bwDate, setBwDate, handleSaveBodyweight, activity, handleSaveActivity, backdays }) {
+  const loggedIds = new Set();
+  (sessions || []).forEach((s) => Object.keys(s.entries).forEach((k) => loggedIds.add(k)));
+  const progressOptions = ALL_EXERCISES_FLAT.filter((ex) => loggedIds.has(ex.id) || ex.id === progressExerciseId);
   return (
     <div style={styles.section}>
       <div style={styles.subTabs}>
@@ -1073,18 +1307,24 @@ function ProgressView({ progressTab, setProgressTab, progressExerciseId, setProg
       {progressTab === 'exercise' && (
         <>
           <select value={progressExerciseId} onChange={(e) => setProgressExerciseId(e.target.value)} style={styles.exerciseSelect}>
-            {ALL_EXERCISES_FLAT.map((ex) => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
+            {progressOptions.map((ex) => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
           </select>
+          {progressHasWeight && (
+            <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+              <button onClick={() => setProgressMode('peso')} style={{ ...styles.subTab, ...(progressMode === 'peso' ? styles.subTabActive : {}) }}>Peso máximo</button>
+              <button onClick={() => setProgressMode('e1rm')} style={{ ...styles.subTab, ...(progressMode === 'e1rm' ? styles.subTabActive : {}) }}>1RM estimado</button>
+            </div>
+          )}
           {progressData.length === 0 ? (
             <div style={styles.emptyState}><div style={styles.emptyTitle}>SIN DATOS</div><div style={styles.emptyText}>Registrá este ejercicio para ver tu progreso acá.</div></div>
           ) : (
-            <BarChartCard data={progressData} unit={progressUnit} label={progressUnit === 'REPS' ? 'REPS MÁXIMAS POR SESIÓN' : 'PESO MÁXIMO POR SESIÓN'} />
+            <BarChartCard data={progressData} unit={progressUnit} label={progressUnit.startsWith('KG') ? (progressMode === 'e1rm' ? '1RM ESTIMADO POR SESIÓN (EPLEY, SERIES DE 1-12 REPS)' : 'PESO MÁXIMO POR SESIÓN') : (progressUnit === 'SEG' ? 'SEGUNDOS MÁXIMOS POR SESIÓN' : 'REPS MÁXIMAS POR SESIÓN')} />
           )}
         </>
       )}
 
       {progressTab === 'bodyweight' && (
-        <BodyweightTab bodyweights={bodyweights} bwInput={bwInput} setBwInput={setBwInput} bwDate={bwDate} setBwDate={setBwDate} handleSaveBodyweight={handleSaveBodyweight} />
+        <BodyweightTab bodyweights={bodyweights} bwInput={bwInput} setBwInput={setBwInput} bwWaistInput={bwWaistInput} setBwWaistInput={setBwWaistInput} bwDate={bwDate} setBwDate={setBwDate} handleSaveBodyweight={handleSaveBodyweight} />
       )}
     </div>
   );
@@ -1260,28 +1500,38 @@ function DashboardTab({ sessions }) {
   );
 }
 
-function BodyweightTab({ bodyweights, bwInput, setBwInput, bwDate, setBwDate, handleSaveBodyweight }) {
-  const chartData = bodyweights.map((b) => ({ date: b.date, value: b.weight }));
-  const latest = bodyweights[bodyweights.length - 1];
-  const first = bodyweights[0];
+function BodyweightTab({ bodyweights, bwInput, setBwInput, bwWaistInput, setBwWaistInput, bwDate, setBwDate, handleSaveBodyweight }) {
+  const wRows = bodyweights.filter((b) => b.weight > 0);
+  const cRows = bodyweights.filter((b) => b.waist > 0);
+  const chartData = wRows.map((b) => ({ date: b.date, value: b.weight }));
+  const waistData = cRows.map((b) => ({ date: b.date, value: b.waist }));
+  const latest = wRows[wRows.length - 1];
+  const first = wRows[0];
   const delta = latest && first ? (latest.weight - first.weight).toFixed(1) : null;
+  const wLatest = cRows[cRows.length - 1];
+  const wFirst = cRows[0];
+  const wDelta = wLatest && wFirst ? (wLatest.waist - wFirst.waist).toFixed(1) : null;
   return (
     <div>
       <div style={styles.bwInputCard}>
         <div style={styles.bwInputRow}>
           <input type="date" value={bwDate} onChange={(e) => setBwDate(e.target.value)} style={{ ...styles.dateInput, flex: 1 }} />
-          <input type="number" inputMode="decimal" value={bwInput} onChange={(e) => setBwInput(e.target.value)} placeholder="Peso (kg)" style={styles.bwWeightInput} />
         </div>
-        <button onClick={handleSaveBodyweight} style={styles.bwSaveButton}>REGISTRAR PESO</button>
+        <div style={styles.bwInputRow}>
+          <input type="number" inputMode="decimal" value={bwInput} onChange={(e) => setBwInput(e.target.value)} placeholder="Peso (kg)" style={styles.bwWeightInput} />
+          <input type="number" inputMode="decimal" value={bwWaistInput} onChange={(e) => setBwWaistInput(e.target.value)} placeholder="Cintura (cm)" style={styles.bwWeightInput} />
+        </div>
+        <div style={{ ...styles.guideItemText, fontSize: 12 }}>Cintura: a la altura del ombligo, de pie, relajado y sin meter la panza. Medila en las mismas condiciones (por ejemplo, 1 vez por semana). Podés cargar solo uno de los dos.</div>
+        <button onClick={handleSaveBodyweight} style={styles.bwSaveButton}>REGISTRAR</button>
       </div>
       {bodyweights.length === 0 ? (
-        <div style={styles.emptyState}><div style={styles.emptyTitle}>SIN REGISTROS</div><div style={styles.emptyText}>Cargá tu peso para empezar a ver la evolución.</div></div>
+        <div style={styles.emptyState}><div style={styles.emptyTitle}>SIN REGISTROS</div><div style={styles.emptyText}>Cargá tu peso y tu cintura para empezar a ver la evolución.</div></div>
       ) : (
         <>
           {latest && (
             <div style={styles.bwSummaryRow}>
-              <div style={styles.bwSummaryItem}><span style={styles.dashLabel}>ACTUAL</span><span style={styles.dashValueSmall}>{latest.weight} kg</span></div>
-              {delta !== null && bodyweights.length > 1 && (
+              <div style={styles.bwSummaryItem}><span style={styles.dashLabel}>PESO ACTUAL</span><span style={styles.dashValueSmall}>{latest.weight} kg</span></div>
+              {delta !== null && wRows.length > 1 && (
                 <div style={styles.bwSummaryItem}>
                   <span style={styles.dashLabel}>DESDE EL PRIMER REGISTRO</span>
                   <span style={{ ...styles.dashValueSmall, color: delta < 0 ? '#7a9b6f' : delta > 0 ? '#c65d2e' : undefined }}>{delta > 0 ? '+' : ''}{delta} kg</span>
@@ -1289,7 +1539,19 @@ function BodyweightTab({ bodyweights, bwInput, setBwInput, bwDate, setBwDate, ha
               )}
             </div>
           )}
-          <BarChartCard data={chartData} unit="KG" label="EVOLUCIÓN DE PESO CORPORAL" />
+          {chartData.length > 0 && <BarChartCard data={chartData} unit="KG" label="EVOLUCIÓN DE PESO CORPORAL" />}
+          {wLatest && (
+            <div style={{ ...styles.bwSummaryRow, marginTop: 14 }}>
+              <div style={styles.bwSummaryItem}><span style={styles.dashLabel}>CINTURA ACTUAL</span><span style={styles.dashValueSmall}>{wLatest.waist} cm</span></div>
+              {wDelta !== null && cRows.length > 1 && (
+                <div style={styles.bwSummaryItem}>
+                  <span style={styles.dashLabel}>DESDE EL PRIMER REGISTRO</span>
+                  <span style={{ ...styles.dashValueSmall, color: wDelta < 0 ? '#7a9b6f' : wDelta > 0 ? '#c65d2e' : undefined }}>{wDelta > 0 ? '+' : ''}{wDelta} cm</span>
+                </div>
+              )}
+            </div>
+          )}
+          {waistData.length > 0 && <BarChartCard data={waistData} unit="CM" label="EVOLUCIÓN DE CINTURA" />}
         </>
       )}
     </div>
@@ -1328,10 +1590,10 @@ function downloadJSON(obj, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-function BackupCard({ sessions, bodyweights, backdays, activity, onImport }) {
+function BackupCard({ sessions, bodyweights, backdays, activity, settings, onImport }) {
   const [msg, setMsg] = useState('');
   const doExport = () => {
-    downloadJSON({ app: 'bitacora', version: 1, exportedAt: new Date().toISOString(), sessions, bodyweights, backdays, activity }, `bitacora-backup-${todayISO()}.json`);
+    downloadJSON({ app: 'bitacora', version: 1, exportedAt: new Date().toISOString(), sessions, bodyweights, backdays, activity, settings }, `bitacora-backup-${todayISO()}.json`);
     setMsg('Copia descargada. Guardala en Drive/iCloud o mandatela por mail.');
   };
   const doImport = (e) => {
@@ -1409,9 +1671,18 @@ function BackView({ backdays, onToggleToday }) {
   );
 }
 
-function GuideView({ sessions, bodyweights, backdays, activity, onImport }) {
+function GuideView({ sessions, bodyweights, backdays, activity, settings, onImport }) {
   return (
     <div style={styles.section}>
+      <GuideCard title="REGLAS DE LA RUTINA" subtitle="Resumen de tus planillas anteriores y de esta app">
+        <GuideItem>Usá el mismo peso en todas las series de un ejercicio y anotá lo que hacés: la idea es igualar o mejorar la semana siguiente.</GuideItem>
+        <GuideItem>Entrená en días no consecutivos (48 h entre sesiones) y calentá con 1-2 series más livianas antes de los compuestos pesados.</GuideItem>
+        <GuideItem>Descanso: 2-5 min en compuestos, 1-2 min en el resto. En las superseries (A/B) hacé un ejercicio y pasás al otro sin descanso.</GuideItem>
+        <GuideItem>Si el aparato está ocupado o no hay, tocá <b>↔ CAMBIAR</b> en el ejercicio: te muestra equivalentes y un buscador. Cada ejercicio guarda su propio historial.</GuideItem>
+        <GuideItem>Al final de cada sesión, el <b>circuito de core</b> (6-8 min): dead bug, plancha, plancha lateral y Pallof o bird dog.</GuideItem>
+        <GuideItem><b>AMRAP cada ~4 semanas</b> en sentadilla y banca: en la última serie hacé todas las reps que puedas dejando 1-2 en reserva, y marcalo. La app estima tu 1RM (Progreso → Ejercicio → 1RM estimado). Sin test de máximo y sin fallo.</GuideItem>
+        <GuideItem>Cada 6 semanas seguidas la app te sugiere una <b>semana liviana</b>: ~60% del peso y una serie menos.</GuideItem>
+      </GuideCard>
       <GuideCard title="VOLVER DESPUÉS DE UN PARÓN" subtitle="Si pasaron semanas o meses sin entrenar">
         <GuideItem>Primeras 2 semanas: ~60-70% de los pesos de antes, 2 series por ejercicio, dejando 3+ reps en reserva.</GuideItem>
         <GuideItem>Semanas 3-4: pasá a las series completas y volvé a subir peso de a poco.</GuideItem>
@@ -1443,7 +1714,7 @@ function GuideView({ sessions, bodyweights, backdays, activity, onImport }) {
       <GuideCard title="EJERCICIOS ASISTIDOS Y DE PESO CORPORAL" subtitle="Cómo cargarlos para que el progreso tenga sentido">
         <GuideItem>Dominadas y fondos asistidos: cargá las <b>reps</b> y dejá el kg vacío (anotá la asistencia en la nota de la sesión). Así el gráfico de reps sube cuando mejorás.</GuideItem>
         <GuideItem>Remo en TRX y similares: igual, solo reps. Si el gráfico mostraba kg, ahora cambia a reps solo cuando no hay peso cargado.</GuideItem>
-        <GuideItem>Curl y tríceps del Día 3: hacelos seguidos, sin descanso (ahora se registran por separado).</GuideItem>
+        <GuideItem>Superseries (A/B): hacé un ejercicio y pasás directo al siguiente; se registran por separado.</GuideItem>
       </GuideCard>
       <GuideCard title="OTROS PUNTOS CLAVE" subtitle="Lo que más impacta en tu objetivo">
         <GuideItem>Proteína: apuntá a 160-180g/día.</GuideItem>
@@ -1452,7 +1723,7 @@ function GuideView({ sessions, bodyweights, backdays, activity, onImport }) {
         <GuideItem>Sueño (7-9h) y reducir alcohol impactan más en grasa abdominal que cualquier suplemento.</GuideItem>
         <GuideItem>La consistencia semanal pesa más que la rutina "perfecta".</GuideItem>
       </GuideCard>
-      <BackupCard sessions={sessions} bodyweights={bodyweights} backdays={backdays} activity={activity} onImport={onImport} />
+      <BackupCard sessions={sessions} bodyweights={bodyweights} backdays={backdays} activity={activity} settings={settings} onImport={onImport} />
     </div>
   );
 }
@@ -1555,6 +1826,15 @@ const styles = {
   summaryTitle: { fontSize: 15, fontWeight: 700, letterSpacing: '0.05em', color: COLORS.paper },
   summaryLine: { fontSize: 13.5, color: COLORS.paperDim, lineHeight: 1.5 },
   elapsed: { fontFamily: "'JetBrains Mono', monospace", fontSize: 13, color: COLORS.ember, marginBottom: 12, letterSpacing: '0.06em' },
+  swapPanel: { background: COLORS.bgCardAlt, border: `1px solid ${COLORS.ironLight}`, padding: 10, marginBottom: 12, display: 'flex', flexDirection: 'column', gap: 8 },
+  swapHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
+  swapList: { display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 260, overflowY: 'auto' },
+  swapRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, background: COLORS.bgCard, border: `1px solid ${COLORS.iron}`, padding: '10px 10px', cursor: 'pointer' },
+  swapEquip: { fontFamily: "'JetBrains Mono', monospace", fontSize: 10, color: COLORS.paperFaint, letterSpacing: '0.06em', textTransform: 'uppercase', flexShrink: 0 },
+  topRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, minHeight: 16 },
+  coreHeader: { padding: '14px 2px 2px', borderTop: `1px dashed ${COLORS.ironLight}`, marginTop: 6 },
+  ssTag: { color: COLORS.ember, fontWeight: 700 },
+  amrapRow: { marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 },
   warnBanner: { margin: '14px 20px 0', background: COLORS.emberDim, color: COLORS.paper, padding: '10px 14px', fontSize: 13, lineHeight: 1.5 },
   warnBtn: { background: 'none', border: `1px solid ${COLORS.paper}`, color: COLORS.paper, fontFamily: "'JetBrains Mono', monospace", fontSize: 11, padding: '6px 10px', cursor: 'pointer' },
   subTabActive: { background: COLORS.ember, borderColor: COLORS.ember, color: '#1a1410', fontWeight: 700 },
